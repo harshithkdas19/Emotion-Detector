@@ -1,15 +1,15 @@
-# 🎭 Real-Time Face Emotion Detector
+#  Real-Time Face Emotion Detector
 
 Detects face emotions in real-time using webcam or uploaded images.
 
 ## ✨ Features
-- 📷 **Live Webcam** — Real-time emotion detection every 1.5 seconds
-- 🖼️ **Image Upload** — Detect emotions from any photo
-- 📊 **Live Stats** — Session emotion history chart
-- 👤 **Multi-face** — Detects multiple faces at once
-- 🎂 **Age & Gender** — Estimates age and gender too
+-  **Live Webcam** — Real-time emotion detection every 1.5 seconds
+-  **Image Upload** — Detect emotions from any photo
+-  **Live Stats** — Session emotion history chart
+-  **Multi-face** — Detects multiple faces at once
+-  **Age & Gender** — Estimates age and gender too
 
-## 🚀 Setup
+##  Setup
 
 ### Backend
 ```bash
