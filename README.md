@@ -2,7 +2,7 @@
 
 Detects face emotions in real-time using webcam or uploaded images.
 
-## ✨ Features
+##  Features
 -  **Live Webcam** — Real-time emotion detection every 1.5 seconds
 -  **Image Upload** — Detect emotions from any photo
 -  **Live Stats** — Session emotion history chart
