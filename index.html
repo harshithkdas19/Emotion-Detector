@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expression Detector · Harshith K Das</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#192532;font:16px/1.55 system-ui;--accent:#6641a6}
+main{width:min(1080px,92%);margin:auto;padding-bottom:48px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #d8ddd9;margin-bottom:44px}
+a,small{color:var(--accent);font-weight:700}a{text-decoration:none}a:hover{text-decoration:underline}small{letter-spacing:2px}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.045em;margin:12px 0}p{color:#485766;margin:8px 0 22px}h2{font-size:19px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}section{background:white;border:1px solid #dae0df;border-radius:18px;padding:clamp(16px,3vw,30px);min-width:0;overflow-wrap:anywhere}
+textarea,input,select,button{font:inherit;border-radius:9px;border:1px solid #c6d0d3;max-width:100%;padding:10px 13px;background:#fff;color:inherit}
+input,textarea{width:100%;margin:7px 0 12px}textarea{resize:vertical}button{cursor:pointer;font-size:14px;font-weight:650}button:hover{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:transparent}button:disabled{opacity:.55}
+label{font-size:14px;font-weight:650}article{white-space:pre-wrap;border-left:3px solid var(--accent);background:#f4f7f8;margin:14px 0;padding:14px;border-radius:0 9px 9px 0}
+meter{width:100%;height:19px}img{width:100%;max-height:340px;object-fit:contain}footer{margin-top:24px;color:#52606d;font-size:14px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}header{margin-bottom:28px}}
+</style>
+<main><header><b>Harshith K Das</b><a href="https://github.com/harshithkdas19/Emotion-Detector">Source on GitHub ↗</a></header>
+<small>BROWSER DEMO &nbsp; / &nbsp; ON-DEVICE VISION</small><h1>Expression Detector</h1><p>Explore the sample scores or choose a photo to analyze visible facial expressions.</p>
+<div class="grid"><section>
+<h2>Photo analysis</h2><label>JPEG, PNG or WebP · up to 8 MB<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<img id="preview" hidden alt="Selected photo"><p>Use a photo you have permission to analyze. The model runs in your browser.</p><button id="clear">Clear photo and reset</button></section><section aria-live="polite"><h2>Model output</h2><div id="output"></div></section></div>
+<footer>The starting scores are illustrative. Photo mode loads face-api 1.7.15 from jsDelivr. Expression labels cannot establish how a person feels. The original webcam backend is separate.</footer></main>
+<script>
+const $=id=>document.getElementById(id),out=$('output');
+function add(text,tag='article',parent=out){
+ const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;
+}
+function action(text,handler,parent=out){const b=add(text,'button',parent);b.onclick=handler;return b}
+function reset(){out.replaceChildren()}
+const labels=['neutral','happy','sad','angry','fearful','disgusted','surprised'];
+function show(scores){
+ reset();
+ scores.forEach((s,i)=>{
+  add((scores===sample?'Sample':'Face '+(i+1))+' · expression scores','b');
+  for(const key of [...labels].sort((a,b)=>s[b]-s[a])){
+   const line=add(key+' · '+(100*s[key]).toFixed(1)+'%','div');
+   const bar=add('','meter',line);bar.value=s[key];
+  }
+ });
+}
+const sample=[{neutral:.21,happy:.71,sad:.02,angry:.01,fearful:.01,disgusted:.01,surprised:.03}];
+let ready=false;
+async function analyze(){
+ const f=$('photo').files[0];if(!f)return;
+ reset();
+ if(f.size>8000000||!['image/jpeg','image/png','image/webp'].includes(f.type)){add('Select a JPEG, PNG or WebP smaller than 8 MB.');return}
+ $('photo').disabled=true;
+ const img=$('preview'),url=URL.createObjectURL(f);
+ try{
+  img.src=url;img.hidden=false;await img.decode();
+  add('Loading the expression model and analyzing locally…');
+  const base='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15';
+  if(!window.faceapi)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=base+'/dist/face-api.js';script.onload=resolve;script.onerror=reject;document.head.append(script)});
+  if(!ready){await Promise.all([faceapi.nets.tinyFaceDetector,faceapi.nets.faceExpressionNet].map(n=>n.loadFromUri(base+'/model')));ready=true}
+  const results=await faceapi.detectAllFaces(img,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.4})).withFaceExpressions();
+  reset();if(results.length)show(results.map(r=>r.expressions));else add('No face detected. Try a clear front-facing photo.');
+ }catch(e){reset();add('Could not read the photo or load the model. Check your connection and try a smaller image.')}
+ finally{URL.revokeObjectURL(url);$('photo').disabled=false}
+}
+$('photo').onchange=analyze;
+$('clear').onclick=()=>{if($('photo').disabled)return;$('preview').hidden=true;$('preview').removeAttribute('src');$('photo').value='';show(sample)};
+show(sample);
+
+</script></html>
